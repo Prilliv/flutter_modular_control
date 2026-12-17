@@ -8,7 +8,7 @@ import 'user.dart';
 class UsersRepository {
   static const String _cacheKey = 'users_cache';
   static const String _url = 'https://jsonplaceholder.typicode.com/users';
-  static const Duration _timeout = Duration(seconds: 5);
+  static const Duration _timeout = Duration(seconds: 8);
 
   final http.Client client;
 
@@ -27,14 +27,14 @@ class UsersRepository {
 
       await _saveCache(response.body);
       return users;
-    } on SocketException {
-      return _loadFromCache();
-    } on TimeoutException {
-      return _loadFromCache();
     } catch (e) {
+      // Спробувати показати кеш, якщо є
       final cached = await _loadFromCache();
-      if (cached.isNotEmpty) return cached;
-      rethrow;
+      if (cached.isNotEmpty) {
+        return cached;
+      }
+      // Якщо кешу немає — кидаємо зрозумілу помилку
+      throw Exception('Не вдалося завантажити користувачів. Перевірте інтернет.\n($e)');
     }
   }
 
