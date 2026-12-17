@@ -3,9 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:modular_control/users_repository.dart';
-import 'package:modular_control/user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   test('успішна відповідь повертає список користувачів', () async {
     final mockClient = MockClient((request) async {
       return http.Response(
